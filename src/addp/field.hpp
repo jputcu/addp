@@ -5,7 +5,7 @@
 
 #include <vector>
 #include <iosfwd>
-#include <boost/core/span.hpp>
+#include <span>
 #include <variant>
 #include <optional>
 #include <boost/asio/ip/address_v4.hpp>
@@ -86,10 +86,10 @@ public:
   std::ostream &value_str(std::ostream&) const;
 
   std::variant<bool, unsigned, std::string_view, boost::asio::ip::address_v4,
-               mac_address, guid, config_error, error_code, result_flag, boost::span<const std::byte>>
+               mac_address, guid, config_error, error_code, result_flag, std::span<const std::byte>>
   value() const;
 
-  boost::span<const std::byte> payload() const { return _payload; }
+  std::span<const std::byte> payload() const { return _payload; }
 
   // field_type::firmware payload "Version 82000856_F7 04/24/2017" -> "82000856_F7"
   static constexpr std::string_view ParseFirmwareVersion(std::string_view fw_version) {
@@ -126,7 +126,7 @@ public:
 
 private:
   // Payload when it has exactly size bytes; throws otherwise
-  boost::span<const std::byte> payload_of_size(size_t size) const;
+  std::span<const std::byte> payload_of_size(size_t size) const;
   bool as_bool() const { return as_uint8() == BF_TRUE; };
   uint8_t as_uint8() const;
   uint16_t as_uint16() const;
@@ -140,7 +140,7 @@ private:
   mac_address as_mac_address() const;
 
   field_type _type;
-  boost::span<const std::byte> _payload;
+  std::span<const std::byte> _payload;
 };
 
 std::ostream &operator<<(std::ostream &, field::error_code);

@@ -7,7 +7,7 @@
 #include <iosfwd>
 
 #include <boost/asio.hpp>
-#include <boost/core/span.hpp>
+#include <span>
 
 #include <addp/constants.hpp>
 #include <addp/types.hpp>
@@ -65,12 +65,12 @@ public:
 
   packet_type type() const { return static_cast<packet_type>(ntohs(_packet.header.type)); }
 
-  boost::span<const std::byte> raw() const {
+  std::span<const std::byte> raw() const {
     return {reinterpret_cast<const std::byte *>(&_packet),
             sizeof(packet_header) + _packet.payload_size()};
   }
 
-  boost::span<const std::byte> payload() const { return {_packet.payload, _packet.payload_size()}; }
+  std::span<const std::byte> payload() const { return {_packet.payload, _packet.payload_size()}; }
 
 private:
   explicit request(packet_type type) { _packet.header.type = htons(static_cast<u_short>(type)); }

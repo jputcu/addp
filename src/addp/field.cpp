@@ -29,11 +29,11 @@ field::field(std::vector<std::byte>::const_iterator &iter, const std::vector<std
   if ( total_field_len > remaining_len )
     throw std::runtime_error("field too large");
 
-  _payload = {&iter[0], payload_len};
+  _payload = {iter, payload_len};
   std::advance(iter, payload_len);
 }
 
-boost::span<const std::byte> field::payload_of_size(const size_t size) const {
+std::span<const std::byte> field::payload_of_size(const size_t size) const {
   if (payload().size() != size)
     throw std::runtime_error(std::format("field 0x{:02x} has {} bytes, expected {}",
                                          static_cast<unsigned>(_type), payload().size(), size));
@@ -55,8 +55,7 @@ uint32_t field::as_uint32() const {
 }
 
 std::string_view field::as_string() const {
-  return {reinterpret_cast<const char *>(payload().cbegin()),
-          reinterpret_cast<const char *>(payload().cend())};
+  return {reinterpret_cast<const char *>(payload().data()), payload().size()};
 }
 
 boost::asio::ip::address_v4 field::as_ip_address() const {
@@ -80,7 +79,7 @@ mac_address field::as_mac_address() const {
 
 std::variant<bool, unsigned, std::string_view, boost::asio::ip::address_v4,
              mac_address, guid, field::config_error, field::error_code, field::result_flag,
-             boost::span<const std::byte>>
+             std::span<const std::byte>>
 field::value() const {
   switch (type()) {
   case field_type::dhcp:
@@ -135,7 +134,7 @@ std::ostream &field::value_str(std::ostream &os) const {
     void operator()(const config_error e) const { os << std::dec << e; }
     void operator()(const error_code e) const { os << std::dec << e; }
     void operator()(const result_flag r) const { os << std::dec << r; }
-    void operator()(const boost::span<const std::byte> s) const {
+    void operator()(const std::span<const std::byte> s) const {
       for (const auto by : s)
         os << std::format(" {:02x}", std::to_integer<unsigned>(by));
     }
