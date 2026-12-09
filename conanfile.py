@@ -12,7 +12,7 @@ class AddpConan(ConanFile):
     settings = "os", "compiler", "build_type", "arch"
     generators = "CMakeDeps"
     exports_sources = "CMakeLists.txt", "src/addp/*", "src/addpc/*", "src/unittest/*"
-    requires = "boost/[>=1.80.0 <=1.88.0]"
+    requires = "boost/[>=1.80.0]"
 
     options = {"client": [True, False]}
     default_options = {"client": False}
