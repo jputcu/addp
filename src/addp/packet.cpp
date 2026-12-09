@@ -48,6 +48,8 @@ response::response(const std::byte *data, const size_t len) {
       packet_header h;
       std::memcpy(&h, data, sizeof(_header));
       data += sizeof(_header);
+      if (!std::ranges::equal(h.magic, packet_header{}.magic))
+        throw std::runtime_error("not an ADDP packet: missing DIGI magic");
       payload_len = ntohs(h.size);
       if (payload_len != len - sizeof(_header))
         throw std::runtime_error("packet len doesn't match embedded length");
