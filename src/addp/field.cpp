@@ -1,6 +1,10 @@
 #include "field.hpp"
 
+#include <algorithm>
+#include <array>
+#include <bit>
 #include <boost/asio.hpp>
+#include <cstring>
 #include <format>
 #include <iomanip>
 #include <iostream>
@@ -29,21 +33,25 @@ field::field(std::vector<std::byte>::const_iterator &iter, const std::vector<std
   std::advance(iter, payload_len);
 }
 
-uint8_t field::as_uint8() const {
-  if ( payload().size() != 1 )
-    throw std::runtime_error("field::as_uint8() called with invalid payload");
-  return std::to_integer<uint8_t>(payload().front());
+boost::span<const std::byte> field::payload_of_size(const size_t size) const {
+  if (payload().size() != size)
+    throw std::runtime_error(std::format("field 0x{:02x} has {} bytes, expected {}",
+                                         static_cast<unsigned>(_type), payload().size(), size));
+  return payload();
 }
 
+uint8_t field::as_uint8() const { return std::to_integer<uint8_t>(payload_of_size(1).front()); }
+
 uint16_t field::as_uint16() const {
-  alignas(uint16_t) std::array<std::byte, sizeof(uint16_t)> bytes;
-  std::memcpy(bytes.data(), payload().data(), bytes.size());
-  //return ntohs(*reinterpret_cast<const uint16_t *>(bytes.data()));
+  std::array<std::byte, sizeof(uint16_t)> bytes;
+  std::ranges::copy(payload_of_size(bytes.size()), bytes.begin());
   return ntohs(std::bit_cast<uint16_t>(bytes));
 }
 
 uint32_t field::as_uint32() const {
-  return ntohl(*reinterpret_cast<const uint32_t *>(payload().data()));
+  std::array<std::byte, sizeof(uint32_t)> bytes;
+  std::ranges::copy(payload_of_size(bytes.size()), bytes.begin());
+  return ntohl(std::bit_cast<uint32_t>(bytes));
 }
 
 std::string_view field::as_string() const {
@@ -53,25 +61,20 @@ std::string_view field::as_string() const {
 
 boost::asio::ip::address_v4 field::as_ip_address() const {
   boost::asio::ip::address_v4::bytes_type ip_bytes;
-  const auto payload_bytes = payload();
-  std::ranges::transform(payload_bytes, ip_bytes.begin(),
+  std::ranges::transform(payload_of_size(ip_bytes.size()), ip_bytes.begin(),
                          [](auto b) { return std::to_integer<uint8_t>(b); });
   return boost::asio::ip::address_v4{ip_bytes};
 }
 
 guid field::as_guid() const {
   guid t;
-  const auto payload_bytes = payload();
-  assert(payload_bytes.size() == sizeof(guid));
-  std::memcpy(&t, payload_bytes.cbegin(), sizeof(guid));
+  std::memcpy(&t, payload_of_size(sizeof(guid)).data(), sizeof(guid));
   return t;
 }
 
 mac_address field::as_mac_address() const {
   mac_address t;
-  const auto payload_bytes = payload();
-  assert(payload_bytes.size() == sizeof(mac_address));
-  std::memcpy(&t, payload_bytes.cbegin(), sizeof(mac_address));
+  std::memcpy(&t, payload_of_size(sizeof(mac_address)).data(), sizeof(mac_address));
   return t;
 }
 

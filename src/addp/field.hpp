@@ -125,6 +125,8 @@ public:
   }
 
 private:
+  // Payload when it has exactly size bytes; throws otherwise
+  boost::span<const std::byte> payload_of_size(size_t size) const;
   bool as_bool() const { return as_uint8() == BF_TRUE; };
   uint8_t as_uint8() const;
   uint16_t as_uint16() const;
