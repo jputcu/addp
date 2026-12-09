@@ -114,7 +114,6 @@ private:
   mac_address m_mac_address; // Always expect this to be present
 
   packet_header _header;
-  std::vector<std::byte> _payload;
 
   std::map<field_type, field> _fields;
 };

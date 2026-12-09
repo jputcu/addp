@@ -50,7 +50,7 @@ constexpr field_type ToFieldType(const std::byte b) {
   }
 }
 
-// view onto a response payload. Doesn't own the data
+// A response field; owns a copy of its payload so responses can be copied freely
 class field {
 public:
   // FT_ERR_CODE
@@ -140,7 +140,7 @@ private:
   mac_address as_mac_address() const;
 
   field_type _type;
-  std::span<const std::byte> _payload;
+  std::vector<std::byte> _payload;
 };
 
 std::ostream &operator<<(std::ostream &, field::error_code);

@@ -54,19 +54,17 @@ response::response(const std::byte *data, const size_t len) {
       _header = h;
     }
 
-    // payload
-    _payload.assign(data, data + payload_len);
-
-    // Parse
+    // Parse; each field copies its own payload
     {
-      auto iter = _payload.cbegin();
-      const auto end = _payload.cend();
+      const std::vector<std::byte> payload(data, data + payload_len);
+      auto iter = payload.cbegin();
+      const auto end = payload.cend();
       while (iter != end) {
         field f{iter, end};
         if ( f.type() == field_type::mac_addr )
           m_mac_address = std::get<mac_address>(f.value());
         else
-          _fields.emplace(f.type(), f);
+          _fields.emplace(f.type(), std::move(f));
       }
       assert(mac() != mac_address{});
     }

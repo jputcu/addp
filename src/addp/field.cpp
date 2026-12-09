@@ -29,7 +29,7 @@ field::field(std::vector<std::byte>::const_iterator &iter, const std::vector<std
   if ( total_field_len > remaining_len )
     throw std::runtime_error("field too large");
 
-  _payload = {iter, payload_len};
+  _payload.assign(iter, iter + static_cast<std::ptrdiff_t>(payload_len));
   std::advance(iter, payload_len);
 }
 
