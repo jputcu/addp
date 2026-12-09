@@ -1,7 +1,7 @@
 #include "field.hpp"
 
 #include <boost/asio.hpp>
-#include <boost/format.hpp>
+#include <format>
 #include <iomanip>
 #include <iostream>
 
@@ -134,7 +134,7 @@ std::ostream &field::value_str(std::ostream &os) const {
     void operator()(const result_flag r) const { os << std::dec << r; }
     void operator()(const boost::span<const std::byte> s) const {
       for (const auto by : s)
-        os << boost::format(" %02x") % std::to_integer<unsigned>(by);
+        os << std::format(" {:02x}", std::to_integer<unsigned>(by));
     }
   };
   std::visit(Printer{os}, value());
@@ -156,7 +156,7 @@ std::ostream &addp::operator<<(std::ostream &os, field::error_code ec) {
     os << "Save";
     break;
   default:
-    os << boost::format("Unknown (0x%02x)") % ec;
+    os << std::format("Unknown (0x{:02x})", static_cast<unsigned>(ec));
     break;
   }
   return os;
@@ -171,7 +171,7 @@ std::ostream &addp::operator<<(std::ostream &os, field::result_flag fl) {
     os << "Error";
     break;
   default:
-    os << boost::format("Unknown (0x%02x)") % fl;
+    os << std::format("Unknown (0x{:02x})", static_cast<unsigned>(fl));
     break;
   }
   return os;
@@ -186,7 +186,7 @@ std::ostream &addp::operator<<(std::ostream &os, field::config_error error) {
     os << "Other subnet";
     break;
   default:
-    os << boost::format("Unknown (0x%02x)") % error;
+    os << std::format("Unknown (0x{:02x})", static_cast<unsigned>(error));
     break;
   }
   return os;
@@ -264,7 +264,7 @@ std::ostream &addp::operator<<(std::ostream &os, const field_type type) {
     os << "Device-ID";
     break;
   default:
-    os << boost::format("Unknown (0x%02x)") % static_cast<unsigned>(type);
+    os << std::format("Unknown (0x{:02x})", static_cast<unsigned>(type));
     break;
   }
   return os;

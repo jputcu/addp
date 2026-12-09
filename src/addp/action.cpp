@@ -5,8 +5,8 @@
 #include <boost/asio/redirect_error.hpp>
 #include <boost/asio/use_awaitable.hpp>
 #include <chrono>
-#include <boost/format.hpp>
 #include <exception>
+#include <format>
 #include <iostream>
 
 using namespace addp;
@@ -30,7 +30,7 @@ std::vector<response> action::run(request const &req) {
   try {
     _io_context.run();
   } catch (const boost::system::system_error &error) {
-    std::cerr << boost::format("Error: %s (%d)\n") % error.code().message() % error.code().value();
+    std::cerr << std::format("Error: {} ({})\n", error.code().message(), error.code().value());
     m_responses.clear();
   }
 
@@ -44,8 +44,7 @@ asio::awaitable<void> action::exchange(request const &req) {
   const auto bytes_sent = co_await _socket.async_send_to(asio::buffer(req.raw()), _dest_address,
                                                          asio::redirect_error(asio::use_awaitable, ec));
   if (ec)
-    std::cerr << "error: " << ec.value() << "(" << ec.message() << ")"
-              << " sent: " << bytes_sent << "\n";
+    std::cerr << std::format("error: {}({}) sent: {}\n", ec.value(), ec.message(), bytes_sent);
 
   for (;;) {
     const auto bytes_recvd = co_await _socket.async_receive_from(
@@ -55,8 +54,7 @@ asio::awaitable<void> action::exchange(request const &req) {
       co_return;
     // other errors (e.g. ICMP port unreachable on Windows) don't end the exchange
     if (ec)
-      std::cerr << "error: " << ec.value() << "(" << ec.message() << ")"
-                << " received: " << bytes_recvd << "\n";
+      std::cerr << std::format("error: {}({}) received: {}\n", ec.value(), ec.message(), bytes_recvd);
     else if (bytes_recvd > 0)
       // For discovery, assume field_type::ip_addr matches sender IP
       m_responses.emplace_back(_data.data(), bytes_recvd);

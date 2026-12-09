@@ -1,7 +1,8 @@
 #include <boost/lexical_cast.hpp>
-#include <boost/format.hpp>
 #include <boost/numeric/conversion/cast.hpp>
 #include <boost/asio/ip/address_v4.hpp>
+#include <format>
+#include <iterator>
 
 #include "types.hpp"
 using namespace addp;
@@ -37,17 +38,13 @@ mac_address::mac_address(std::string_view mac_str) {
 }
 
 std::string mac_address::ToString() const {
-  boost::format fmt("%02x:%02x:%02x:%02x:%02x:%02x");
-  for (auto b : *this)
-    fmt % unsigned{b};
-  return fmt.str();
+  const auto &m = *this;
+  return std::format("{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}", m[0], m[1], m[2], m[3], m[4], m[5]);
 }
 
 std::string mac_address::ToDigiMac() const {
-  boost::format fmt("%02X%02X%02X:%02X%02X%02X");
-  for (auto b : *this)
-    fmt % unsigned{b};
-  return fmt.str();
+  const auto &m = *this;
+  return std::format("{:02X}{:02X}{:02X}:{:02X}{:02X}{:02X}", m[0], m[1], m[2], m[3], m[4], m[5]);
 }
 
 std::ostream &addp::operator<<(std::ostream &os, const mac_address &mac_addr) {
@@ -56,9 +53,9 @@ std::ostream &addp::operator<<(std::ostream &os, const mac_address &mac_addr) {
 }
 
 std::ostream &addp::operator<<(std::ostream &os, const guid &guid) {
-  boost::format fmt("%02x%02x%02x%02x-%02x%02x%02x%02x-%02x%02x%02x%02x-%02x%02x%02x%02x");
-  for (auto b : guid)
-    fmt % unsigned{b};
-  os << fmt;
+  std::string s;
+  for (size_t i = 0; i < guid.size(); ++i)
+    std::format_to(std::back_inserter(s), "{}{:02x}", i && i % 4 == 0 ? "-" : "", guid[i]);
+  os << s;
   return os;
 }

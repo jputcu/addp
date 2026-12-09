@@ -1,7 +1,7 @@
 #include "packet.hpp"
 
 #include <algorithm>
-#include <boost/format.hpp>
+#include <format>
 #include <iostream>
 using namespace addp;
 
@@ -103,7 +103,7 @@ std::ostream &addp::operator<<(std::ostream &os, const packet_type type) {
     os << "DHCP Net Config Response";
     break;
   default:
-    os << boost::format("unknown (0x%02x)") % static_cast<int>(type);
+    os << std::format("unknown (0x{:02x})", static_cast<unsigned>(type));
     break;
   }
   return os;
