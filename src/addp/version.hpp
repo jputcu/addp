@@ -1,9 +1,12 @@
 #ifndef ADDP_VERSION_H
 #define ADDP_VERSION_H
 
+#include <string_view>
+
 namespace addp {
 
-constexpr char VERSION[] = "1.1.0";
+// Version of the linked library, from the conan recipe
+std::string_view version();
 
 } // namespace addp
 

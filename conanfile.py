@@ -20,6 +20,8 @@ class AddpConan(ConanFile):
     def generate(self):
         tc = CMakeToolchain(self)
         tc.variables["ADDP_CLIENT_APP"] = self.options.client
+        # The recipe version is the only source; CMake compiles it into addp::version()
+        tc.variables["VERSION"] = str(self.version)
         tc.generate()
 
     def build(self):

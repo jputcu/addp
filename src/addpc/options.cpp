@@ -13,7 +13,7 @@ options::options(int argc, char *argv[]) {
     usage();
     std::exit(1);
   } else if (_vm.contains("version")) {
-    std::cout << addp::VERSION << "\n";
+    std::cout << addp::version() << "\n";
     std::exit(1);
   }
 
